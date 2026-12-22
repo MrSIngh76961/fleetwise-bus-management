@@ -1,7 +1,24 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import {
+  AlertCircle,
+  ArrowRight,
+  Bus,
+  Eye,
+  EyeOff,
+  FileSpreadsheet,
+  Gauge,
+  Loader2,
+  Lock,
+  Package,
+  Route,
+  ShieldCheck,
+  User,
+  Wrench,
+} from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 
 export default function LoginPage() {
@@ -10,6 +27,7 @@ export default function LoginPage() {
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("admin123");
   const [role, setRole] = useState("Admin");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -45,130 +63,236 @@ export default function LoginPage() {
     }
   };
 
+  const fillDemoCredentials = () => {
+    setUsername("admin");
+    setPassword("admin123");
+    setErrorMsg("");
+  };
+
   return (
-    <div className="login">
-      {/* Visual Left Banner */}
-      <section className="loginvisual">
-        <div className="brand">
-          <div className="brandmark">F</div>
-          <div>
-            <h1 style={{ fontSize: "17px", letterSpacing: 0, margin: 0 }}>FleetWise</h1>
-            <small
-              style={{
-                display: "block",
-                color: "#91a7c3",
-                fontSize: "10px",
-                letterSpacing: "1.6px",
-                marginTop: "4px",
-              }}
-            >
-              BUS OPERATIONS
-            </small>
+    <div className="login-page">
+      {/* Full-Bleed HD Background Image + Atmospheric Overlay */}
+      <div className="login-bg-media" aria-hidden="true">
+        <Image
+          src="/images/login-bg.jpg"
+          alt=""
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+          className="login-bg-img"
+        />
+        <div className="login-bg-overlay" />
+      </div>
+
+      <div className="login-shell">
+        {/* Left Editorial Fleet Showcase */}
+        <section className="login-hero">
+          <div className="login-brand-row">
+            <div className="login-brand">
+              <div className="brandmark">F</div>
+              <div>
+                <div className="login-brand-title">FleetWise</div>
+                <small className="login-brand-sub">BUS OPERATIONS</small>
+              </div>
+            </div>
+
+            <div className="login-live-pill">
+              <span className="login-live-dot" />
+              25-BUS FLEET CONSOLE
+            </div>
           </div>
-        </div>
 
-        <h1>
-          Keep every bus
-          <br />
-          running <span style={{ color: "#70e0db" }}>smarter.</span>
-        </h1>
+          <h1>
+            Command every
+            <br />
+            mile with <span className="login-hero-accent">precision.</span>
+          </h1>
 
-        <p>
-          A connected operations workspace for vehicle maintenance, daily kilometres,
-          compliance and stores — built around your fleet&apos;s day-to-day work.
-        </p>
+          <p className="login-hero-copy">
+            A unified operations workspace for vehicle readiness, daily kilometres,
+            diesel efficiency, RTO compliance, and workshop stores — engineered for
+            real-time fleet control.
+          </p>
 
-        <div className="featurechips">
-          <span>◷ Service reminders</span>
-          <span>↗ Daily KM tracking</span>
-          <span>▤ Parts & stores</span>
-          <span>▧ Fleet reports</span>
-        </div>
-      </section>
-
-      {/* Login Form Right Panel */}
-      <section className="loginpanel">
-        <div className="loginbox">
-          <div className="eyebrow">FLEET OPERATIONS PLATFORM</div>
-          <h2>Welcome back</h2>
-          <p>Sign in to access your FleetWise bus management workspace.</p>
-
-          {errorMsg && (
-            <div
-              style={{
-                background: "#ffeaec",
-                color: "#dc5360",
-                padding: "10px 14px",
-                borderRadius: "10px",
-                fontSize: "12px",
-                marginBottom: "16px",
-                fontWeight: 600,
-              }}
-            >
-              {errorMsg}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin}>
-            <div className="field" style={{ marginBottom: "15px" }}>
-              <label>Username</label>
-              <input
-                id="loginuser"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
-                required
-              />
+          <div className="login-metrics-strip">
+            <div className="login-metric-card">
+              <div className="login-metric-head">
+                <Bus size={14} />
+                FLEET REGISTER
+              </div>
+              <div className="login-metric-value">25 Coaches</div>
+              <div className="login-metric-label">Live vehicle status</div>
             </div>
 
-            <div className="field" style={{ marginBottom: "15px" }}>
-              <label>Password</label>
-              <input
-                id="loginpass"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                required
-              />
+            <div className="login-metric-card">
+              <div className="login-metric-head">
+                <Gauge size={14} />
+                EFFICIENCY
+              </div>
+              <div className="login-metric-value">DPKM &amp; IPKM</div>
+              <div className="login-metric-label">Per-trip analytics</div>
             </div>
 
-            <div className="field" style={{ marginBottom: "15px" }}>
-              <label>Role</label>
-              <select
-                id="loginrole"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
+            <div className="login-metric-card">
+              <div className="login-metric-head">
+                <ShieldCheck size={14} />
+                COMPLIANCE
+              </div>
+              <div className="login-metric-value">30 / 15 / 7d</div>
+              <div className="login-metric-label">Permit &amp; PUC alerts</div>
+            </div>
+          </div>
+
+          <div className="featurechips">
+            <span>
+              <Wrench size={13} />
+              Service intervals
+            </span>
+            <span>
+              <Route size={13} />
+              Dynamic route ledger
+            </span>
+            <span>
+              <Package size={13} />
+              Lubricants &amp; stores
+            </span>
+            <span>
+              <FileSpreadsheet size={13} />
+              Excel &amp; audit exports
+            </span>
+          </div>
+        </section>
+
+        {/* Right Floating Frosted Glass Login Card */}
+        <section className="login-panel">
+          <div className="login-card">
+            <div className="login-eyebrow">
+              <ShieldCheck size={12} />
+              FLEET OPERATIONS WORKSPACE
+            </div>
+
+            <h2>Welcome back</h2>
+            <p className="login-card-sub">
+              Sign in to access your FleetWise bus management workspace.
+            </p>
+
+            {errorMsg && (
+              <div className="login-error" role="alert">
+                <AlertCircle size={16} />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleLogin}>
+              <div className="login-field">
+                <label htmlFor="loginuser">Username</label>
+                <div className="login-input-wrap">
+                  <span className="login-input-icon">
+                    <User size={16} />
+                  </span>
+                  <input
+                    id="loginuser"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Enter username"
+                    autoComplete="username"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="login-field">
+                <label htmlFor="loginpass">Password</label>
+                <div className="login-input-wrap">
+                  <span className="login-input-icon">
+                    <Lock size={16} />
+                  </span>
+                  <input
+                    id="loginpass"
+                    type={showPassword ? "text" : "password"}
+                    className="has-toggle"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="login-eye-btn"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="login-field">
+                <label htmlFor="loginrole">Workspace Role</label>
+                <div className="login-input-wrap">
+                  <span className="login-input-icon">
+                    <ShieldCheck size={16} />
+                  </span>
+                  <select
+                    id="loginrole"
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                  >
+                    <option value="Admin">Admin</option>
+                    <option value="Fleet / Operations Manager">
+                      Fleet / Operations Manager
+                    </option>
+                    <option value="Maintenance & Stores Staff">
+                      Maintenance &amp; Stores Staff
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="login-submit-btn"
+                disabled={loading}
               >
-                <option value="Admin">Admin</option>
-                <option value="Fleet / Operations Manager">Fleet / Operations Manager</option>
-                <option value="Maintenance & Stores Staff">Maintenance & Stores Staff</option>
-              </select>
+                {loading ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Authenticating...
+                  </>
+                ) : (
+                  <>
+                    Sign in to workspace
+                    <ArrowRight size={16} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="loginhint">
+              <div className="loginhint-top">
+                <b>Access Credentials</b>
+                <button
+                  type="button"
+                  className="login-demo-fill"
+                  onClick={fillDemoCredentials}
+                >
+                  Fill demo
+                </button>
+              </div>
+              Username: <code>admin</code> &nbsp;·&nbsp; Password:{" "}
+              <code>admin123</code>
+              <br />
+              Choose any role above to preview its permissions and dashboard.
             </div>
 
-            <button
-              type="submit"
-              className="btn primary"
-              disabled={loading}
-              style={{ width: "100%", justifyContent: "center", marginTop: "10px", padding: "13px" }}
-            >
-              {loading ? "Authenticating..." : "Sign in to workspace"} <span>→</span>
-            </button>
-          </form>
-
-          <div className="loginhint">
-            <b>Access Credentials</b>
-            <br />
-            Username: <code>admin</code> / Password: <code>admin123</code>
-            <br />
-            Select any role from the dropdown to experience its corresponding permissions and view.
+            <div className="loginfoot">
+              FLEETWISE · BUS OPERATIONS MANAGEMENT PLATFORM · 2026
+            </div>
           </div>
-
-          <div className="loginfoot">
-            FLEETWISE · BUS OPERATIONS MANAGEMENT PLATFORM · 2026
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
