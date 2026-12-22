@@ -11,10 +11,12 @@ export async function middleware(request: NextRequest) {
   // Allow public assets, Next.js internals, and login/auth endpoints
   if (
     pathname.startsWith("/_next") ||
+    pathname.startsWith("/images") ||
     pathname.startsWith("/favicon.ico") ||
     pathname.startsWith("/reference") ||
     pathname === "/login" ||
-    pathname.startsWith("/api/auth/login")
+    pathname.startsWith("/api/auth/login") ||
+    /\.(?:jpg|jpeg|png|gif|webp|svg|ico)$/i.test(pathname)
   ) {
     return NextResponse.next();
   }
