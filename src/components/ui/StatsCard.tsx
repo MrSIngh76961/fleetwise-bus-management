@@ -10,7 +10,7 @@ interface StatsCardProps {
 
 export function StatsCard({ title, value, foot, icon, iconCls = "i-blue" }: StatsCardProps) {
   return (
-    <div className="card">
+    <div className="card stat-card">
       <div className="stat-top">
         <span>{title}</span>
         <span className={`stat-icon ${iconCls}`}>{icon}</span>

@@ -111,7 +111,7 @@ export default function LoginPage() {
 
           <p className="login-hero-copy">
             A unified operations workspace for vehicle readiness, daily kilometres,
-            diesel efficiency, RTO compliance, and workshop stores — engineered for
+            diesel efficiency, RTO compliance, and workshop stores engineered for
             real-time fleet control.
           </p>
 
@@ -230,24 +230,46 @@ export default function LoginPage() {
               </div>
 
               <div className="login-field">
-                <label htmlFor="loginrole">Workspace Role</label>
-                <div className="login-input-wrap">
-                  <span className="login-input-icon">
-                    <ShieldCheck size={16} />
-                  </span>
-                  <select
-                    id="loginrole"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                  >
-                    <option value="Admin">Admin</option>
-                    <option value="Fleet / Operations Manager">
-                      Fleet / Operations Manager
-                    </option>
-                    <option value="Maintenance & Stores Staff">
-                      Maintenance &amp; Stores Staff
-                    </option>
-                  </select>
+                <label>Workspace Role</label>
+                <div className="login-role-grid" role="radiogroup" aria-label="Workspace Role">
+                  {[
+                    {
+                      value: "Admin",
+                      short: "Admin",
+                      hint: "Full control",
+                      icon: <ShieldCheck size={14} />,
+                    },
+                    {
+                      value: "Fleet / Operations Manager",
+                      short: "Operations",
+                      hint: "Trips & fleet",
+                      icon: <Bus size={14} />,
+                    },
+                    {
+                      value: "Maintenance & Stores Staff",
+                      short: "Workshop",
+                      hint: "Jobs & stores",
+                      icon: <Wrench size={14} />,
+                    },
+                  ].map((r) => {
+                    const active = role === r.value;
+                    return (
+                      <button
+                        key={r.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`login-role-pill ${active ? "active" : ""}`}
+                        onClick={() => setRole(r.value)}
+                      >
+                        <span className="login-role-ico">{r.icon}</span>
+                        <span className="login-role-meta">
+                          <b>{r.short}</b>
+                          <small>{r.hint}</small>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
