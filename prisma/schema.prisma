@@ -1,0 +1,356 @@
+// Prisma schema for FleetWise Bus Operations System
+// Optimized for PostgreSQL / Neon & local deployment
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERATIONS_MANAGER
+  MAINTENANCE_STAFF
+}
+
+enum BusStatus {
+  AVAILABLE
+  ON_ROUTE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum DriverStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+}
+
+enum ConductorStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum RouteStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  ASSIGNED
+  IN_PROGRESS
+  AWAITING_PARTS
+  COMPLETED
+}
+
+enum MaintenancePriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum StockCategory {
+  LUBRICANTS
+  FILTERS
+  BRAKES
+  ELECTRICAL
+  TYRES
+  OTHER
+}
+
+enum MovementType {
+  PURCHASE_RECEIPT
+  ISSUE_MAINTENANCE
+  ISSUE_TRIP_OIL
+  ADJUSTMENT
+}
+
+enum ComplianceDocType {
+  INSURANCE
+  FITNESS
+  PERMIT
+  PUC
+  ROAD_TAX
+  DRIVING_LICENCE
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         Role     @default(OPERATIONS_MANAGER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdTrips        TripTransaction[]
+  createdMaintenance  MaintenanceTask[]
+  performedMovements  StockMovement[]
+  auditLogs           AuditLog[]
+
+  @@index([username])
+  @@index([role])
+}
+
+model Bus {
+  id                  String     @id @default(uuid())
+  busNumber           String     @unique // e.g. RJ-22-PA-1842
+  model               String     // e.g. Ashok Leyland Viking, Tata Starbus
+  registrationDate    DateTime?
+  ownerName           String?    @default("Fleet Operator")
+  rcNumber            String?
+  chassisNumber       String?
+  engineNumber        String?
+  insuranceProvider   String?
+  insurancePolicyNo   String?
+  insuranceExpiry     DateTime?
+  fitnessExpiry       DateTime?
+  permitNumber        String?
+  permitExpiry        DateTime?
+  pucExpiry           DateTime?
+  roadTaxStatus       String?    @default("PAID")
+  roadTaxDueDate      DateTime?
+  currentOdometer     Int        @default(0)
+  status              BusStatus  @default(AVAILABLE)
+  servicePercentage   Int        @default(0) // 0 - 100%
+  notes               String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  trips               TripTransaction[]
+  maintenanceTasks    MaintenanceTask[]
+  complianceRecords   ComplianceRecord[]
+
+  @@index([busNumber])
+  @@index([status])
+}
+
+model Driver {
+  id            String       @id @default(uuid())
+  driverCode    String       @unique // e.g. DRV-014
+  fullName      String
+  fatherName    String?
+  contactNumber String?
+  address       String?
+  joiningDate   DateTime?
+  dlNumber      String       // Driving Licence Number
+  dlExpiry      DateTime?
+  status        DriverStatus @default(ACTIVE)
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  trips         TripTransaction[]
+  compliance    ComplianceRecord[]
+
+  @@index([driverCode])
+  @@index([dlNumber])
+  @@index([status])
+}
+
+model Conductor {
+  id            String          @id @default(uuid())
+  conductorCode String          @unique // e.g. CON-004
+  fullName      String
+  fatherName    String?
+  contactNumber String?
+  address       String?
+  joiningDate   DateTime?
+  status        ConductorStatus @default(ACTIVE)
+  notes         String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  trips         TripTransaction[]
+
+  @@index([conductorCode])
+  @@index([status])
+}
+
+model Route {
+  id          String      @id @default(uuid())
+  routeCode   String      @unique // e.g. 100, 101, R-01
+  name        String      // e.g. FALNA - MOKALSAR
+  defaultTime String?     // e.g. 07:30 AM
+  distanceKm  Float       // e.g. 280
+  status      RouteStatus @default(ACTIVE)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  trips       TripTransaction[]
+
+  @@index([routeCode])
+  @@index([name])
+}
+
+model TripTransaction {
+  id                String    @id @default(uuid())
+  transactionNo     String    @unique // e.g. TRX-20261013-0001
+  tripDate          DateTime
+  busId             String
+  bus               Bus       @relation(fields: [busId], references: [id], onDelete: Restrict)
+  driverId          String
+  driver            Driver    @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  conductorId       String?
+  conductor         Conductor? @relation(fields: [conductorId], references: [id], onDelete: SetNull)
+  routeId           String?
+  route             Route?    @relation(fields: [routeId], references: [id], onDelete: SetNull)
+  routeName         String    // Snapshot of route name entered/confirmed
+  routeTime         String?   // Snapshot of time
+  routeKm           Float?    // Scheduled / Route default KM
+  startOdometer     Int
+  endOdometer       Int
+  actualKm          Int       // endOdometer - startOdometer
+  dieselLitres      Float     @default(0)
+  routeIncome       Float     @default(0)
+  dpkm              Float?    // actualKm / dieselLitres (km/L)
+  ipkm              Float?    // routeIncome / actualKm (₹/km)
+  oilCategory       String?   // e.g. "Engine oil", "Gear oil", "NO"
+  oilType           String?   // e.g. "15W-40", "20W-40"
+  oilAvailableStock Float?    @default(0)
+  oilQuantityUsed   Float?    @default(0)
+  notes             String?
+  createdById       String?
+  createdBy         User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  stockMovements    StockMovement[]
+
+  @@index([transactionNo])
+  @@index([tripDate])
+  @@index([busId])
+  @@index([driverId])
+}
+
+model MaintenanceTask {
+  id                String              @id @default(uuid())
+  taskNo            String?             // e.g. WO-2026-001
+  busId             String
+  bus               Bus                 @relation(fields: [busId], references: [id], onDelete: Cascade)
+  taskTitle         String              // e.g. Engine oil + filter replacement
+  priority          MaintenancePriority @default(NORMAL)
+  status            MaintenanceStatus   @default(SCHEDULED)
+  dueDate           DateTime?
+  dueOdometer       Int?
+  repeatIntervalKm  Int?                @default(50000)
+  repeatIntervalDays Int?
+  assignedTo        String?             // Mechanic / Staff name
+  partsRequired     String?
+  labourCost        Float               @default(0)
+  partsCost         Float               @default(0)
+  otherExpenses     Float               @default(0)
+  completedDate     DateTime?
+  completedOdometer Int?
+  serviceNotes      String?
+  createdById       String?
+  createdBy         User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  stockMovements    StockMovement[]
+
+  @@index([busId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model InventoryItem {
+  id            String        @id @default(uuid())
+  sku           String        @unique // e.g. PRT-001
+  name          String        // e.g. Engine Oil 15W-40
+  category      StockCategory @default(OTHER)
+  specification String?       // e.g. API CI-4 Plus
+  unit          String        @default("L") // L, pcs, sets, kg
+  currentStock  Float         @default(0)
+  minStockLevel Float         @default(10)
+  unitCost      Float         @default(0)
+  supplier      String?
+  location      String?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  movements     StockMovement[]
+
+  @@index([sku])
+  @@index([category])
+}
+
+model StockMovement {
+  id            String          @id @default(uuid())
+  itemId        String
+  item          InventoryItem   @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  type          MovementType
+  quantity      Float           // positive for IN/receive, negative for OUT/issue
+  balanceAfter  Float
+  referenceType String?         // "TRIP", "MAINTENANCE", "PURCHASE", "ADJUSTMENT"
+  referenceId   String?
+  invoiceNo     String?
+  notes         String?
+  tripId        String?
+  trip          TripTransaction? @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  maintenanceId String?
+  maintenance   MaintenanceTask? @relation(fields: [maintenanceId], references: [id], onDelete: SetNull)
+  performedById String?
+  performedBy   User?           @relation(fields: [performedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+
+  @@index([itemId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model ComplianceRecord {
+  id             String            @id @default(uuid())
+  busId          String?
+  bus            Bus?              @relation(fields: [busId], references: [id], onDelete: Cascade)
+  driverId       String?
+  driver         Driver?           @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  documentType   ComplianceDocType
+  documentNumber String?
+  issuedDate     DateTime?
+  expiryDate     DateTime
+  reminderDays   Int               @default(30)
+  status         String            @default("VALID") // VALID, EXPIRING_SOON, EXPIRED
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([busId])
+  @@index([driverId])
+  @@index([expiryDate])
+}
+
+model SystemSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   // e.g. CREATE_TRIP, UPDATE_BUS, COMPLETE_MAINTENANCE
+  entityType String   // e.g. TripTransaction, Bus, StockMovement
+  entityId   String?
+  details    String?  // JSON formatted details
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+}
